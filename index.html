@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Non-Preemptive Priority Scheduling Algorithm | Interactive CPU Scheduling Simulator</title>
+  <meta name="description" content="A comprehensive educational guide and interactive simulator for the Non-Preemptive Priority CPU Scheduling Algorithm for Computer Engineering and Operating Systems students.">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="header" id="topHeader">
+    <div class="container">
+      <nav class="nav-bar" aria-label="Main Navigation">
+        <a href="#hero" class="brand">
+          <div class="brand-icon">CPU</div>
+          <div class="brand-text">
+            <h1>Priority Scheduler</h1>
+            <p>OS Educational Tool</p>
+          </div>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
+          ☰
+        </button>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#intro">Introduction</a></li>
+          <li><a href="#algorithm">Algorithm</a></li>
+          <li><a href="#simulator" class="nav-cta">Simulator</a></li>
+          <li><a href="#results">Results & Gantt</a></li>
+          <li><a href="#example">Worked Example</a></li>
+          <li><a href="#comparison">Comparison</a></li>
+          <li><a href="#advantages">Pros & Cons</a></li>
+          <li><a href="#terms">Key Terms</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <div class="container">
+      <span class="hero-badge">Operating Systems Laboratory</span>
+      <h1 class="hero-title">Non-Preemptive Priority Scheduling Algorithm</h1>
+      <p class="hero-subtitle">
+        Interactive CPU Scheduling Simulator & Comprehensive Academic Reference for Computer Engineering Students
+      </p>
+
+      <div class="hero-stats">
+        <div class="hero-stat-item">
+          <div class="stat-icon blue">⚙️</div>
+          <div>
+            <div class="stat-label">Execution Mode</div>
+            <div class="stat-val">Non-Preemptive (Run to completion)</div>
+          </div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="stat-icon green">🔢</div>
+          <div>
+            <div class="stat-label">Priority Rule</div>
+            <div class="stat-val">Smaller Number = Higher Priority</div>
+          </div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="stat-icon amber">⚖️</div>
+          <div>
+            <div class="stat-label">Tie-Breaker</div>
+            <div class="stat-val">Arrival Time (FCFS) → PID Order</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="container">
+
+    <!-- Section 1: Introduction -->
+    <section class="section" id="intro">
+      <div class="section-header">
+        <div class="section-tag">Section 01</div>
+        <h2 class="section-title">Introduction to CPU Scheduling</h2>
+        <p class="section-desc">
+          CPU Scheduling is the foundation of multi-programmed operating systems, determining which process in the ready queue is allocated CPU execution time.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="mb-1" style="color: var(--secondary); font-size: 1.15rem; font-weight: 700;">What is CPU Scheduling?</h3>
+          <p class="text-muted mb-2">
+            In modern operating systems, CPU scheduling is the core mechanism by which the OS short-term scheduler (or CPU scheduler) selects a process from the <strong>Ready Queue</strong> and assigns the central processing unit to execute it. The goal is to maximize CPU utilization, maximize throughput, and minimize turnaround and waiting times.
+          </p>
+          <h3 class="mb-1" style="color: var(--secondary); font-size: 1.15rem; font-weight: 700;">What is Priority Scheduling?</h3>
+          <p class="text-muted">
+            In Priority Scheduling, each process is assigned an explicit priority value. The scheduler always chooses the available process with the highest priority to execute next. Priorities can be defined internally (e.g., memory requirements, time limits, ratio of I/O to CPU bursts) or externally by system administrators.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="mb-1" style="color: var(--secondary); font-size: 1.15rem; font-weight: 700;">Preemptive vs. Non-Preemptive Mode</h3>
+          <p class="text-muted mb-2">
+            <strong>Preemptive Priority Scheduling:</strong> If a new process arrives with a higher priority than the currently running process, the CPU interrupts (preempts) the running process and immediately switches to the newly arrived higher-priority task.
+          </p>
+          <p class="text-muted">
+            <strong>Non-Preemptive Priority Scheduling:</strong> Once the CPU has been allocated to a process, that process holds the CPU until it finishes its entire CPU burst. Even if a process with a significantly higher priority enters the ready queue, it must wait until the current process completes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Priority Convention Callout -->
+      <div class="callout callout-warning">
+        <div class="callout-icon">📌</div>
+        <div class="callout-content">
+          <h4>Simulator Priority Convention</h4>
+          <p>
+            This simulator and standard academic curricula adopt the convention: <strong>Smaller Priority Number = Higher Priority</strong>.<br>
+            For example: <strong>Priority 1 &gt; Priority 2 &gt; Priority 3</strong> (Process with Priority 1 executes before Priority 2).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Algorithm Steps -->
+    <section class="section" id="algorithm">
+      <div class="section-header">
+        <div class="section-tag">Section 02</div>
+        <h2 class="section-title">Algorithm Execution Steps</h2>
+        <p class="section-desc">
+          Step-by-step procedure followed by the non-preemptive priority CPU scheduler:
+        </p>
+      </div>
+
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h4>Input Processes</h4>
+            <p>Collect the list of processes with their respective <strong>Arrival Time (AT)</strong>, <strong>Burst Time (BT)</strong>, and <strong>Priority</strong>.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h4>Identify Ready Processes</h4>
+            <p>At current simulation time <em>t</em>, identify all processes that have arrived (where <code>Arrival Time ≤ t</code>) and are not yet completed.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h4>Select Highest Priority Process</h4>
+            <p>Filter the ready queue and select the process with the highest priority (i.e. smallest priority integer value).</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">4</div>
+          <div class="step-content">
+            <h4>Apply Tie-Breaker 1: Earlier Arrival Time</h4>
+            <p>If two or more ready processes share the identical highest priority, select the process that arrived earlier (FCFS tie-break rule).</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">5</div>
+          <div class="step-content">
+            <h4>Apply Tie-Breaker 2: Process ID Order</h4>
+            <p>If both priority and Arrival Time are identical, break the tie by selecting the process with the smaller Process ID or original input index.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">6</div>
+          <div class="step-content">
+            <h4>Execute Without Interruption</h4>
+            <p>Allocate the CPU to the chosen process and execute it continuously until its entire Burst Time is completed (Non-preemptive rule). Advance current time: <code>t = t + Burst Time</code>.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">7</div>
+          <div class="step-content">
+            <h4>Iterate Over Remaining Processes</h4>
+            <p>Repeat steps 2 through 6 until all processes have finished execution. If no process is ready at time <em>t</em>, advance time to the next process arrival (CPU Idle period).</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">8</div>
+          <div class="step-content">
+            <h4>Calculate Individual Times</h4>
+            <p>For each process, calculate Completion Time (CT), Turnaround Time (<code>TAT = CT - AT</code>), and Waiting Time (<code>WT = TAT - BT</code>).</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-number">9</div>
+          <div class="step-content">
+            <h4>Calculate System Averages</h4>
+            <p>Compute Average Turnaround Time (<code>Average TAT = Σ TAT / N</code>) and Average Waiting Time (<code>Average WT = Σ WT / N</code>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Simulator -->
+    <section class="section" id="simulator">
+      <div class="section-header">
+        <div class="section-tag">Section 03</div>
+        <h2 class="section-title">Interactive CPU Scheduling Simulator</h2>
+        <p class="section-desc">
+          Enter custom process parameters or select predefined benchmark examples to calculate schedules, generate Gantt charts, and inspect decision logic.
+        </p>
+      </div>
+
+      <!-- Simulator Card -->
+      <div class="card" id="simulatorCard">
+        <!-- Controls Bar -->
+        <div class="sim-controls">
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAddProcess">
+              <span>➕</span> Add Process
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnRemoveProcess">
+              <span>➖</span> Remove Last
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnLoadExample">
+              <span>📂</span> Standard Example
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnReset">
+              <span>🔄</span> Reset
+            </button>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <label for="presetSelect" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Presets:</label>
+            <select id="presetSelect" class="table-input" style="max-width: 170px; padding: 0.35rem 0.6rem;">
+              <option value="default">Standard (5 Procs)</option>
+              <option value="idleExample">With CPU Idle Gap</option>
+              <option value="tieBreakerExample">Priority Ties (FCFS)</option>
+            </select>
+
+            <button type="button" class="btn btn-primary" id="btnCalculate" style="margin-left: 0.5rem;">
+              <span>🚀</span> Calculate
+            </button>
+          </div>
+        </div>
+
+        <!-- Alert Box -->
+        <div id="simAlert" class="alert alert-danger" style="display: none;"></div>
+
+        <!-- Input Table -->
+        <div class="table-responsive">
+          <table class="sim-table" id="processInputTable">
+            <thead>
+              <tr>
+                <th style="width: 18%;">Process</th>
+                <th style="width: 25%;">Arrival Time (AT)</th>
+                <th style="width: 25%;">Burst Time (BT)</th>
+                <th style="width: 22%;">Priority (PR)</th>
+                <th style="width: 10%; text-align: center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="processTableBody">
+              <!-- Dynamically Populated by script.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 0.75rem; font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <span>* Constraint: Arrival Time ≥ 0, Burst Time &gt; 0, Priority ≥ 0 (Integer).</span>
+          <span>* Convention: Priority 1 is higher than Priority 2.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 & 5 & 6: Results & Gantt Chart -->
+    <section class="section" id="results">
+      <div id="resultsSection">
+        <div class="section-header">
+          <div class="section-tag">Section 04 & 05</div>
+          <h2 class="section-title">Calculation Results & Process Schedule</h2>
+          <p class="section-desc">
+            Complete schedule calculation computed using non-preemptive priority logic:
+          </p>
+        </div>
+
+        <!-- Result Table Card -->
+        <div class="card mb-3">
+          <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--secondary);">
+            Schedule Performance Table
+          </h3>
+
+          <div class="table-responsive">
+            <table class="sim-table" id="resultsTable">
+              <thead>
+                <tr>
+                  <th>Process</th>
+                  <th>Arrival Time (AT)</th>
+                  <th>Burst Time (BT)</th>
+                  <th>Priority</th>
+                  <th>Completion Time (CT)</th>
+                  <th>Turnaround Time (TAT)</th>
+                  <th>Waiting Time (WT)</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody">
+                <!-- Populated by script.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Summary Metric Cards -->
+          <div class="results-summary">
+            <div class="summary-card">
+              <div class="summary-title">Average Waiting Time</div>
+              <div class="summary-value text-primary" id="metricAvgWT">0.00 ms</div>
+              <div class="summary-formula">Avg WT = Σ Waiting Time / N</div>
+            </div>
+
+            <div class="summary-card green">
+              <div class="summary-title">Average Turnaround Time</div>
+              <div class="summary-value text-success" id="metricAvgTAT">0.00 ms</div>
+              <div class="summary-formula">Avg TAT = Σ Turnaround Time / N</div>
+            </div>
+
+            <div class="summary-card amber">
+              <div class="summary-title">Total Makespan / Time</div>
+              <div class="summary-value" style="color: var(--warning);" id="metricTotalTime">0 units</div>
+              <div class="summary-formula">Total Elapsed CPU Time</div>
+            </div>
+
+            <div class="summary-card purple">
+              <div class="summary-title">CPU Utilization</div>
+              <div class="summary-value" style="color: #7c3aed;" id="metricCpuUtil">100%</div>
+              <div class="summary-formula">Total Burst / Total Makespan</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 6: Gantt Chart Card -->
+        <div class="card mb-3" id="gantt">
+          <div class="section-header" style="margin-bottom: 1rem;">
+            <div class="section-tag">Section 06</div>
+            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--secondary);">Visual Gantt Chart</h3>
+            <p class="text-muted" style="font-size: 0.9rem;">
+              Timeline visualization of non-preemptive process execution and CPU idle intervals:
+            </p>
+          </div>
+
+          <div class="gantt-wrapper" id="ganttChartWrapper">
+            <!-- Populated dynamically by script.js -->
+          </div>
+
+          <!-- Step-by-Step Decision Log -->
+          <div class="timeline-log">
+            <div class="timeline-log-title">
+              <span>📋</span> Scheduler Decision Log (Step-by-Step)
+            </div>
+            <div class="decision-steps" id="decisionSteps">
+              <!-- Populated dynamically by script.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Worked Example -->
+    <section class="section" id="example">
+      <div class="section-header">
+        <div class="section-tag">Section 07</div>
+        <h2 class="section-title">Worked Example & Step-by-Step Walkthrough</h2>
+        <p class="section-desc">
+          Let us trace a detailed manual execution of the standard textbook problem for undergraduate Operating Systems students.
+        </p>
+      </div>
+
+      <div class="card mb-3">
+        <h3 class="mb-1" style="font-size: 1.15rem; font-weight: 700; color: var(--secondary);">Given Problem Specification</h3>
+        <p class="text-muted mb-2">Consider 5 processes arriving at different times with assigned burst times and priority levels (where 1 is highest):</p>
+        
+        <div class="table-responsive mb-2">
+          <table class="sim-table">
+            <thead>
+              <tr>
+                <th>Process</th>
+                <th>Arrival Time (AT)</th>
+                <th>Burst Time (BT)</th>
+                <th>Priority</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>P1</strong></td><td>0</td><td>8</td><td>2</td></tr>
+              <tr><td><strong>P2</strong></td><td>1</td><td>4</td><td>1</td></tr>
+              <tr><td><strong>P3</strong></td><td>2</td><td>2</td><td>3</td></tr>
+              <tr><td><strong>P4</strong></td><td>3</td><td>1</td><td>2</td></tr>
+              <tr><td><strong>P5</strong></td><td>4</td><td>3</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="mt-3 mb-1" style="font-size: 1.15rem; font-weight: 700; color: var(--secondary);">Step-by-Step Scheduling Decisions</h3>
+        
+        <div class="step-list mb-3">
+          <div class="step-item">
+            <div class="step-number">t = 0</div>
+            <div class="step-content">
+              <h4>Decision Point 1</h4>
+              <p>At time <code>t = 0</code>, only <strong>P1</strong> has arrived in the system. The ready queue contains only <code>[P1]</code>. CPU is allocated to <strong>P1</strong>. Since the algorithm is non-preemptive, P1 runs uninterrupted for its entire burst time of 8 units (from <code>t = 0</code> to <code>t = 8</code>).</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">t = 8</div>
+            <div class="step-content">
+              <h4>Decision Point 2</h4>
+              <p>P1 completes at <code>t = 8</code>. During P1's execution, P2 (at=1), P3 (at=2), P4 (at=3), and P5 (at=4) all arrived. Ready queue: <code>[P2 (PR:1), P3 (PR:3), P4 (PR:2), P5 (PR:1)]</code>.<br>
+              Highest priority is <strong>1</strong> (shared by P2 and P5). By applying the tie-breaker rule (earlier arrival time), <strong>P2</strong> (arrived at t=1) is chosen over P5 (arrived at t=4).<br>
+              <strong>P2 executes from <code>t = 8</code> to <code>t = 12</code></strong>.</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">t = 12</div>
+            <div class="step-content">
+              <h4>Decision Point 3</h4>
+              <p>P2 completes at <code>t = 12</code>. Ready queue: <code>[P3 (PR:3), P4 (PR:2), P5 (PR:1)]</code>.<br>
+              Highest priority is <strong>1</strong>, belonging to <strong>P5</strong>.<br>
+              <strong>P5 executes from <code>t = 12</code> to <code>t = 15</code></strong>.</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">t = 15</div>
+            <div class="step-content">
+              <h4>Decision Point 4</h4>
+              <p>P5 completes at <code>t = 15</code>. Ready queue: <code>[P3 (PR:3), P4 (PR:2)]</code>.<br>
+              Highest priority is <strong>2</strong>, belonging to <strong>P4</strong>.<br>
+              <strong>P4 executes from <code>t = 15</code> to <code>t = 16</code></strong>.</p>
+            </div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-number">t = 16</div>
+            <div class="step-content">
+              <h4>Decision Point 5</h4>
+              <p>P4 completes at <code>t = 16</code>. Only <strong>P3</strong> remains in the ready queue.<br>
+              <strong>P3 executes from <code>t = 16</code> to <code>t = 18</code></strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="mb-1" style="font-size: 1.15rem; font-weight: 700; color: var(--secondary);">Resulting Gantt Chart</h3>
+        <div class="gantt-wrapper mb-3">
+          <div class="gantt-chart">
+            <div class="gantt-block" style="width: 44.44%; background-color: #2563eb;">
+              <span class="gantt-pname">P1</span>
+              <span class="gantt-pdetail">PR: 2 (BT: 8)</span>
+            </div>
+            <div class="gantt-block" style="width: 22.22%; background-color: #16a34a;">
+              <span class="gantt-pname">P2</span>
+              <span class="gantt-pdetail">PR: 1 (BT: 4)</span>
+            </div>
+            <div class="gantt-block" style="width: 16.67%; background-color: #0284c7;">
+              <span class="gantt-pname">P5</span>
+              <span class="gantt-pdetail">PR: 1 (BT: 3)</span>
+            </div>
+            <div class="gantt-block" style="width: 5.56%; background-color: #9333ea;">
+              <span class="gantt-pname">P4</span>
+              <span class="gantt-pdetail">PR: 2 (BT: 1)</span>
+            </div>
+            <div class="gantt-block" style="width: 11.11%; background-color: #d97706;">
+              <span class="gantt-pname">P3</span>
+              <span class="gantt-pdetail">PR: 3 (BT: 2)</span>
+            </div>
+          </div>
+          <div class="gantt-timeline">
+            <div class="gantt-time-point" style="left: 0%;">0</div>
+            <div class="gantt-time-point" style="left: 44.44%;">8</div>
+            <div class="gantt-time-point" style="left: 66.66%;">12</div>
+            <div class="gantt-time-point" style="left: 83.33%;">15</div>
+            <div class="gantt-time-point" style="left: 88.89%;">16</div>
+            <div class="gantt-time-point" style="left: 100%;">18</div>
+          </div>
+        </div>
+
+        <h3 class="mb-1" style="font-size: 1.15rem; font-weight: 700; color: var(--secondary);">Detailed Metric Calculations</h3>
+        <ul style="margin-left: 1.25rem; font-size: 0.9rem; color: var(--text-main); line-height: 1.8;">
+          <li><strong>P1:</strong> CT = 8, TAT = 8 - 0 = <strong>8</strong>, WT = 8 - 8 = <strong>0</strong></li>
+          <li><strong>P2:</strong> CT = 12, TAT = 12 - 1 = <strong>11</strong>, WT = 11 - 4 = <strong>7</strong></li>
+          <li><strong>P5:</strong> CT = 15, TAT = 15 - 4 = <strong>11</strong>, WT = 11 - 3 = <strong>8</strong></li>
+          <li><strong>P4:</strong> CT = 16, TAT = 16 - 3 = <strong>13</strong>, WT = 13 - 1 = <strong>12</strong></li>
+          <li><strong>P3:</strong> CT = 18, TAT = 18 - 2 = <strong>16</strong>, WT = 16 - 2 = <strong>14</strong></li>
+        </ul>
+
+        <div class="results-summary mt-2">
+          <div class="summary-card">
+            <div class="summary-title">Average Waiting Time (WT)</div>
+            <div class="summary-value text-primary">8.20 units</div>
+            <div class="summary-formula">(0 + 7 + 8 + 12 + 14) / 5 = 41 / 5 = 8.20</div>
+          </div>
+          <div class="summary-card green">
+            <div class="summary-title">Average Turnaround Time (TAT)</div>
+            <div class="summary-value text-success">11.80 units</div>
+            <div class="summary-formula">(8 + 11 + 11 + 13 + 16) / 5 = 59 / 5 = 11.80</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: Preemptive vs Non-Preemptive -->
+    <section class="section" id="comparison">
+      <div class="section-header">
+        <div class="section-tag">Section 08</div>
+        <h2 class="section-title">Preemptive vs. Non-Preemptive Priority Comparison</h2>
+        <p class="section-desc">
+          Key architectural and operational differences between the two priority scheduling paradigms:
+        </p>
+      </div>
+
+      <div class="table-responsive">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Feature</th>
+              <th style="width: 37.5%;">Non-Preemptive Priority</th>
+              <th style="width: 37.5%;">Preemptive Priority</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CPU can be taken away?</td>
+              <td><strong>No</strong>. Running process cannot be interrupted.</td>
+              <td><strong>Yes</strong>. Higher priority arrival interrupts current job.</td>
+            </tr>
+            <tr>
+              <td>Process Execution</td>
+              <td>Runs continuously until completion.</td>
+              <td>Can be interrupted, placed back in ready queue, and resumed later.</td>
+            </tr>
+            <tr>
+              <td>Context Switching Overhead</td>
+              <td><strong>Lower</strong> (switches only occur upon process termination).</td>
+              <td><strong>Higher</strong> (frequent state saving and loading on preemption).</td>
+            </tr>
+            <tr>
+              <td>Average Response Time</td>
+              <td>Generally higher for newly arriving high-priority jobs.</td>
+              <td>Generally lower (immediate response for high priority).</td>
+            </tr>
+            <tr>
+              <td>Implementation Complexity</td>
+              <td><strong>Simple</strong> and lightweight to implement in kernel.</td>
+              <td><strong>More complex</strong> (requires timers and synchronization).</td>
+            </tr>
+            <tr>
+              <td>Hardware Timer Support</td>
+              <td>Not mandatory for basic scheduling.</td>
+              <td>Mandatory to support periodic interrupts and preemption.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9: Advantages and Disadvantages -->
+    <section class="section" id="advantages">
+      <div class="section-header">
+        <div class="section-tag">Section 09</div>
+        <h2 class="section-title">Advantages & Disadvantages</h2>
+        <p class="section-desc">
+          Evaluating the practical trade-offs and mitigation strategies in Operating Systems design.
+        </p>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="card pro-card">
+          <h3><span>✅</span> Advantages</h3>
+          <ul class="feature-list">
+            <li>
+              <span class="icon" style="color: var(--success);">✔</span>
+              <span><strong>Simple to Implement:</strong> Straightforward queue management with low algorithmic complexity.</span>
+            </li>
+            <li>
+              <span class="icon" style="color: var(--success);">✔</span>
+              <span><strong>Easy to Understand:</strong> Deterministic priority ranking provides predictable scheduling behavior.</span>
+            </li>
+            <li>
+              <span class="icon" style="color: var(--success);">✔</span>
+              <span><strong>Prioritizes Critical Tasks:</strong> Ensures mission-critical or time-sensitive processes are selected ahead of normal jobs.</span>
+            </li>
+            <li>
+              <span class="icon" style="color: var(--success);">✔</span>
+              <span><strong>Low Context-Switching Overhead:</strong> No costly midpoint state save/restore cycles compared to preemptive systems.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card con-card">
+          <h3><span>⚠️</span> Disadvantages</h3>
+          <ul class="feature-list">
+            <li>
+              <span class="icon" style="color: var(--danger);">✖</span>
+              <span><strong>Starvation (Indefinite Blocking):</strong> Low-priority processes may wait indefinitely if high-priority processes arrive continuously.</span>
+            </li>
+            <li>
+              <span class="icon" style="color: var(--danger);">✖</span>
+              <span><strong>High Waiting Times:</strong> If a low-priority job with a huge CPU burst starts first, high-priority jobs arriving immediately after are delayed.</span>
+            </li>
+            <li>
+              <span class="icon" style="color: var(--danger);">✖</span>
+              <span><strong>Fairness Issues:</strong> Strict priority adherence can monopolize CPU resources and harm responsiveness for background tasks.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Starvation and Aging Explanation -->
+      <div class="card">
+        <h3 class="mb-1" style="font-size: 1.15rem; font-weight: 700; color: var(--secondary);">Understanding Starvation & The Aging Solution</h3>
+        <div class="grid-2 mt-2">
+          <div class="callout callout-warning" style="margin: 0;">
+            <div class="callout-icon">⏳</div>
+            <div class="callout-content">
+              <h4>What is Starvation (Indefinite Blocking)?</h4>
+              <p>
+                A major drawback of priority scheduling is starvation. A process that is ready to run by the CPU can wait indefinitely when there is a continuous influx of higher-priority processes. In heavily loaded computer systems, a steady stream of higher-priority processes can prevent a low-priority process from ever getting the CPU.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout callout-success" style="margin: 0;">
+            <div class="callout-icon">🛡️</div>
+            <div class="callout-content">
+              <h4>The Aging Solution</h4>
+              <p>
+                <strong>Aging</strong> is an operating system technique used to prevent starvation. It works by gradually increasing the priority of processes that wait in the system for a long time. For instance, if priorities range from 127 (low) to 0 (high), the scheduler might decrease the priority number by 1 every 15 minutes of waiting time until the process reaches top priority and executes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Key Terms -->
+    <section class="section" id="terms">
+      <div class="section-header">
+        <div class="section-tag">Section 10</div>
+        <h2 class="section-title">Key Terminology Glossary</h2>
+        <p class="section-desc">
+          Essential definitions and mathematical formulas for Operating Systems examinations and lab tests:
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <!-- 1. Arrival Time -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Arrival Time</h4>
+            <span class="term-abbr">AT</span>
+          </div>
+          <p class="term-desc">The specific point in time at which a process enters the Ready Queue and becomes eligible for CPU scheduling.</p>
+        </div>
+
+        <!-- 2. Burst Time -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Burst Time</h4>
+            <span class="term-abbr">BT / CPU Burst</span>
+          </div>
+          <p class="term-desc">The total amount of CPU execution time required by a process to complete its current CPU cycle.</p>
+        </div>
+
+        <!-- 3. Priority -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Priority</h4>
+            <span class="term-abbr">PR</span>
+          </div>
+          <p class="term-desc">An assigned numerical ranking indicating process urgency. In this simulator, lower numerical values denote higher urgency.</p>
+        </div>
+
+        <!-- 4. Completion Time -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Completion Time</h4>
+            <span class="term-abbr">CT</span>
+          </div>
+          <p class="term-desc">The absolute point on the system timeline when a process finishes its complete execution.</p>
+        </div>
+
+        <!-- 5. Turnaround Time -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Turnaround Time</h4>
+            <span class="term-abbr">TAT</span>
+          </div>
+          <p class="term-desc">The total interval of time spent from process arrival to final completion.</p>
+          <div class="term-formula">TAT = Completion Time - Arrival Time</div>
+        </div>
+
+        <!-- 6. Waiting Time -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Waiting Time</h4>
+            <span class="term-abbr">WT</span>
+          </div>
+          <p class="term-desc">The cumulative amount of time spent by a process waiting in the ready queue to acquire the CPU.</p>
+          <div class="term-formula">WT = Turnaround Time - Burst Time</div>
+        </div>
+
+        <!-- 7. Gantt Chart -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Gantt Chart</h4>
+            <span class="term-abbr">Visualization</span>
+          </div>
+          <p class="term-desc">A horizontal bar chart illustrating the chronological order and time intervals of process execution on the CPU.</p>
+        </div>
+
+        <!-- 8. Starvation -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Starvation</h4>
+            <span class="term-abbr">Indefinite Wait</span>
+          </div>
+          <p class="term-desc">A pathological condition where a low-priority process is perpetually postponed due to higher-priority arrivals.</p>
+        </div>
+
+        <!-- 9. Aging -->
+        <div class="term-card">
+          <div class="term-header">
+            <h4 class="term-title">Aging</h4>
+            <span class="term-abbr">Starvation Fix</span>
+          </div>
+          <p class="term-desc">A corrective heuristic that progressively escalates the priority level of long-waiting ready processes over time.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-title">Operating Systems – CPU Scheduling Simulator</div>
+        <div class="footer-sub">Non-Preemptive Priority Scheduling</div>
+        <p style="font-size: 0.8rem; max-width: 600px; color: var(--text-muted);">
+          Educational interactive laboratory demonstration for Computer Engineering &amp; Computer Science students. Designed for zero-dependency client-side execution on GitHub Pages.
+        </p>
+        <div class="footer-deploy">
+          <span>🚀</span> Ready for GitHub Pages Deployment (Pure HTML, CSS, Vanilla JS)
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Vanilla JavaScript -->
+  <script src="./script.js"></script>
+</body>
+</html>

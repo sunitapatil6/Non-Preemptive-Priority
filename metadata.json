@@ -1,0 +1,6 @@
+{
+  "name": "Non-Preemptive Priority Scheduling Simulator",
+  "description": "An interactive educational simulator and guide for the Non-Preemptive Priority CPU Scheduling Algorithm with step-by-step Gantt charts, result tables, and worked examples.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
